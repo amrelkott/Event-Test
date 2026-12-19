@@ -3,7 +3,7 @@
     // هنا بتحط بيانات الـ 13 شخص وصورهم
     // الصورة بتتحط في فولدر اسمه images جوه نفس الريبو على GitHub (مثال: images/G01.jpg)
     const guests = {
-      "G01": { name: "AMR", photo: "images/AMR.png" },
+      "G01": { name: "AMR", photo: "images/IMG-20261130-WA0016.jpg" },
       "G02": { name: "BOBO",  photo: "images/G02.jpg" },
       "G03": { name: "KOUKA", photo: "images/G03.jpg" },
       "G04": { name: "REE",  photo: "images/G04.jpg" },
