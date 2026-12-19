@@ -4,18 +4,18 @@
     // الصورة بتتحط في فولدر اسمه images جوه نفس الريبو على GitHub (مثال: images/G01.jpg)
     const guests = {
       "G01": { name: "AMR", photo: "images/AMR.png" },
-      "G02": { name: "BOBO",  photo: "images/G02.jpg" },
-      "G03": { name: "KOUKA", photo: "images/G03.jpg" },
-      "G04": { name: "REE",  photo: "images/G04.jpg" },
-      "G05": { name: "POP",  photo: "images/G05.jpg" },
-      "G06": { name: "DODZ",  photo: "images/G06.jpg" },
-      "G07": { name: "SARA",  photo: "images/G07.jpg" },
-      "G08": { name: "ALMA",  photo: "images/G08.jpg" },
-      "G09": { name: "SAMEH",  photo: "images/G09.jpg" },
-      "G10": { name: "FORFOR", photo: "images/G10.jpg" },
-      "G11": { name: "OMNIA", photo: "images/G11.jpg" },
-      "G12": { name: "GIGI", photo: "images/G12.jpg" },
-      "G13": { name: "JUDY", photo: "images/G13.jpg" }
+      "G02": { name: "BOBO",  photo: "images/BOBO.jpg" },
+      "G03": { name: "KOUKA", photo: "images/KOUKA.jpg" },
+      "G04": { name: "REE",  photo: "images/REE.jpg" },
+      "G05": { name: "POP",  photo: "images/POP.jpg" },
+      "G06": { name: "DODZ",  photo: "images/DODZ.jpg" },
+      "G07": { name: "SARA",  photo: "images/SARA.jpg" },
+      "G08": { name: "ALMA",  photo: "images/ALMA.jpg" },
+      "G09": { name: "SAMEH",  photo: "images/SAMEH.jpg" },
+      "G10": { name: "FORFOR", photo: "images/FORFOR.jpg" },
+      "G11": { name: "OMNIA", photo: "images/OMNIA.jpg" },
+      "G12": { name: "GIGI", photo: "images/GIGI.jpg" },
+      "G13": { name: "JUDY", photo: "images/JUDY.jpg" }
     };
 
     let scans = [];
