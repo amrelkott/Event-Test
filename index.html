@@ -3,148 +3,261 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>13-Guest QR Check-In</title>
-  <script src="https://unpkg.com/html5-qrcode"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <title>Event Check-In</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 500px; margin: 0 auto; padding: 14px; background: #f8f9fa; color: #1a1a1a; }
-    h2 { text-align: center; margin: 8px 0 14px; font-size: 1.3rem; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .tabs button { flex: 1; padding: 10px; border: none; border-radius: 8px; background: #e9ecef; font-weight: 600; cursor: pointer; }
-    .tabs button.active { background: #111827; color: #fff; }
-    .panel { display: none; background: #fff; padding: 14px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-    .panel.active { display: block; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px;
+      background: #f3f4f6;
+      color: #111827;
+    }
+    h2 { text-align: center; margin: 6px 0 14px; font-size: 1.35rem; }
+    .card {
+      background: #fff;
+      padding: 14px;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
     #reader { width: 100%; border-radius: 10px; overflow: hidden; }
-    #status { margin: 12px 0; padding: 12px; border-radius: 8px; font-weight: 700; text-align: center; background: #f1f3f5; }
+    #status {
+      margin: 12px 0;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      text-align: center;
+      background: #f1f5f9;
+      font-size: 0.95rem;
+    }
     .ok { background: #d1fae5 !important; color: #065f46; }
-    .warn { background: #fef3c7 !important; color: #92400e; }
     .err { background: #fee2e2 !important; color: #991b1b; }
     ul { list-style: none; padding: 0; margin: 10px 0 0; }
-    li { padding: 9px 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; font-size: 0.95rem; }
+    li {
+      padding: 9px 8px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+    }
     .checked { color: #059669; font-weight: 600; }
-    .ticket-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
-    .ticket { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; text-align: center; background: #fff; }
-    .ticket input { width: 100%; border: 1px solid #d1d5db; border-radius: 6px; padding: 5px; margin-bottom: 8px; text-align: center; font-weight: 600; font-size: 0.85rem; }
-    .qr-box { display: flex; justify-content: center; margin: 6px 0; }
-    .code-id { font-size: 0.75rem; color: #6b7280; }
-    .btn-row { display: flex; gap: 8px; margin-top: 12px; }
-    .btn-row button { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    .btn-danger { background: #fee2e2; color: #991b1b; }
-    .btn-dark { background: #111827; color: #fff; }
+    .btn-danger {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Pop-up (Modal) */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 340px;
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      animation: pop 0.2s ease-out;
+    }
+    @keyframes pop {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-photo {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #10b981;
+      margin-bottom: 12px;
+      background: #e5e7eb;
+    }
+    .modal-name { font-size: 1.35rem; font-weight: 700; margin: 4px 0; }
+    .modal-badge {
+      display: inline-block;
+      background: #d1fae5;
+      color: #065f46;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .modal-info {
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.9rem;
+      color: #374151;
+      text-align: left;
+      margin: 10px 0 16px;
+      line-height: 1.6;
+    }
+    .modal-close {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      background: #111827;
+      color: #fff;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <h2>Event Check-In (<span id="count">0</span>/13)</h2>
+  <h2>Event Check-In (<span id="count">0</span> scans)</h2>
 
-  <div class="tabs">
-    <button id="tab-scan" class="active" onclick="switchTab('scan')">Scanner</button>
-    <button id="tab-tickets" onclick="switchTab('tickets')">13 QR Tickets</button>
-  </div>
-
-  <!-- SCANNER PANEL -->
-  <div id="panel-scan" class="panel active">
+  <div class="card">
     <div id="reader"></div>
     <div id="status">Point camera at a guest's QR code</div>
     <ul id="list"></ul>
-    <div class="btn-row">
-      <button class="btn-danger" onclick="resetCheckIns()">Reset Check-Ins</button>
+    <button class="btn-danger" type="button" onclick="resetCheckIns()">Reset Check-Ins</button>
+  </div>
+
+  <!-- Guest Pop-up -->
+  <div id="guest-modal" class="modal-overlay" onclick="if(event.target === this) closeModal()">
+    <div class="modal-box">
+      <img id="m-photo" class="modal-photo" src="" alt="Guest Photo" />
+      <div class="modal-badge" id="m-badge">Scan #1</div>
+      <div class="modal-name" id="m-name">Guest Name</div>
+      <div class="modal-info">
+        <div><strong>ID:</strong> <span id="m-id">-</span></div>
+        <div><strong>Role / Title:</strong> <span id="m-role">-</span></div>
+        <div><strong>Note:</strong> <span id="m-note">-</span></div>
+      </div>
+      <button class="modal-close" type="button" onclick="closeModal()">Done / Next Scan</button>
     </div>
   </div>
 
-  <!-- TICKETS PANEL -->
-  <div id="panel-tickets" class="panel">
-    <p style="font-size:0.85rem; color:#4b5563; margin-top:0;">Edit guest names below, then screenshot or print their QR code.</p>
-    <div class="ticket-grid" id="ticket-grid"></div>
-  </div>
-
   <script>
-const defaultGuests = {
-      "G01": "Guest 1",  "G02": "Guest 2",  "G03": "Guest 3",  "G04": "Guest 4",
-      "G05": "Guest 5",  "G06": "Guest 6",  "G07": "Guest 7",  "G08": "Guest 8",
-      "G09": "Guest 9",  "G10": "Guest 10", "G11": "Guest 11", "G12": "Guest 12",
-      "G13": "Guest 13"
+    const STORAGE_KEY = "event13_scans_v2";
+
+    // هنا بتحط بيانات الـ 13 شخص وصورهم
+    // الصورة بتتحط في فولدر اسمه images جوه نفس الريبو على GitHub (مثال: images/G01.jpg)
+    const guests = {
+      "G01": { name: "Guest 1",  role: "VIP",   note: "Table 1", photo: "images/G01.jpg" },
+      "G02": { name: "Guest 2",  role: "Guest", note: "Table 1", photo: "images/G02.jpg" },
+      "G03": { name: "Guest 3",  role: "Guest", note: "Table 1", photo: "images/G03.jpg" },
+      "G04": { name: "Guest 4",  role: "Guest", note: "Table 2", photo: "images/G04.jpg" },
+      "G05": { name: "Guest 5",  role: "Guest", note: "Table 2", photo: "images/G05.jpg" },
+      "G06": { name: "Guest 6",  role: "Guest", note: "Table 2", photo: "images/G06.jpg" },
+      "G07": { name: "Guest 7",  role: "Guest", note: "Table 2", photo: "images/G07.jpg" },
+      "G08": { name: "Guest 8",  role: "Guest", note: "Table 3", photo: "images/G08.jpg" },
+      "G09": { name: "Guest 9",  role: "Guest", note: "Table 3", photo: "images/G09.jpg" },
+      "G10": { name: "Guest 10", role: "Guest", note: "Table 3", photo: "images/G10.jpg" },
+      "G11": { name: "Guest 11", role: "Guest", note: "Table 3", photo: "images/G11.jpg" },
+      "G12": { name: "Guest 12", role: "Guest", note: "Table 4", photo: "images/G12.jpg" },
+      "G13": { name: "Guest 13", role: "Guest", note: "Table 4", photo: "images/G13.jpg" }
     };
 
-let guests = JSON.parse(localStorage.getItem("guests") || JSON.stringify(defaultGuests));
-let checkedIn = JSON.parse(localStorage.getItem("checkedIn") || "[]");
-let lastScan = "";
-let scanner = null;
-
-function switchTab(tab) {
-      document.getElementById("tab-scan").classList.toggle("active", tab === "scan");
-      document.getElementById("tab-tickets").classList.toggle("active", tab === "tickets");
-      document.getElementById("panel-scan").classList.toggle("active", tab === "scan");
-      document.getElementById("panel-tickets").classList.toggle("active", tab === "tickets");
-      if (tab === "tickets") renderTickets();
+    let scans = [];
+    try {
+      scans = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    } catch (_) {
+      scans = [];
     }
 
-function renderList() {
-      document.getElementById("count").textContent = checkedIn.length;
-      document.getElementById("list").innerHTML = Object.entries(guests).map(([id, name]) => {
-        const done = checkedIn.includes(id);
-        return `<li class="${done ? 'checked' : ''}"><span>${name} <small style="color:#888">(${id})</small></span><span>${done ? '✓ In' : 'Pending'}</span></li>`;
+    let modalOpen = false;
+    let cooldown = false;
+
+    function renderList() {
+      document.getElementById("count").textContent = scans.length;
+      document.getElementById("list").innerHTML = Object.entries(guests).map(([id, g]) => {
+        const count = scans.filter((s) => s === id).length;
+        return `<li class="${count > 0 ? "checked" : ""}">
+          <span>${g.name} <small style="color:#888">(${id})</small></span>
+          <span>${count > 0 ? `✓ ${count}x` : "Pending"}</span>
+        </li>`;
       }).join("");
     }
 
-function renderTickets() {
-      const grid = document.getElementById("ticket-grid");
-      grid.innerHTML = "";
-      Object.entries(guests).forEach(([id, name]) => {
-        const card = document.createElement("div");
-        card.className = "ticket";
-        card.innerHTML = `
-          <input type="text" value="${name}" onchange="updateName('${id}', this.value)" />
-          <div class="qr-box" id="qr-${id}"></div>
-          <div class="code-id">${id}</div>
-        `;
-        grid.appendChild(card);
-        new QRCode(document.getElementById(`qr-${id}`), { text: id, width: 110, height: 110 });
-      });
+    function showModal(id, guest, scanCount) {
+      modalOpen = true;
+      const img = document.getElementById("m-photo");
+      img.onerror = () => {
+        img.src = "https://via.placeholder.com/150?text=" + encodeURIComponent(id);
+      };
+      img.src = guest.photo;
+
+      document.getElementById("m-badge").textContent = `Check-in #${scanCount}`;
+      document.getElementById("m-name").textContent = guest.name;
+      document.getElementById("m-id").textContent = id;
+      document.getElementById("m-role").textContent = guest.role;
+      document.getElementById("m-note").textContent = guest.note;
+      document.getElementById("guest-modal").classList.add("show");
     }
 
-function updateName(id, newName) {
-      guests[id] = newName.trim() || id;
-      localStorage.setItem("guests", JSON.stringify(guests));
+    function closeModal() {
+      document.getElementById("guest-modal").classList.remove("show");
+      modalOpen = false;
+      cooldown = true;
+      setTimeout(() => { cooldown = false; }, 1000);
+    }
+
+    function setStatus(text, type) {
+      const el = document.getElementById("status");
+      el.textContent = text;
+      el.className = type || "";
+    }
+
+    function onScanSuccess(decodedText) {
+      if (modalOpen || cooldown) return;
+
+      const code = String(decodedText || "").trim();
+      if (!Object.prototype.hasOwnProperty.call(guests, code)) {
+        cooldown = true;
+        setStatus(`❌ Invalid QR: ${code}`, "err");
+        setTimeout(() => { cooldown = false; }, 1500);
+        return;
+      }
+
+      scans.push(code);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(scans));
+      const scanCount = scans.filter((s) => s === code).length;
+
+      setStatus(`✅ Scanned: ${guests[code].name} (#${scanCount})`, "ok");
       renderList();
+      showModal(code, guests[code], scanCount);
     }
 
-function onScanSuccess(decodedText) {
-      if (decodedText === lastScan) return;
-      lastScan = decodedText;
-      setTimeout(() => lastScan = "", 2000);
+    function resetCheckIns() {
+      if (!confirm("Reset all scans?")) return;
+      scans = [];
+      localStorage.removeItem(STORAGE_KEY);
+      renderList();
+      setStatus("Point camera at a guest's QR code", "");
+    }
 
-      const status = document.getElementById("status");
-      if (!guests[decodedText]) {
-        status.textContent = `Invalid QR: ${decodedText}`;
-        status.className = "err";
-      } else if (checkedIn.includes(decodedText)) {
-        status.textContent = `${guests[decodedText]} already checked in!`;
-        status.className = "warn";
+    window.addEventListener("DOMContentLoaded", () => {
+      renderList();
+      if (typeof Html5QrcodeScanner === "function") {
+        const scanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 220 }, false);
+        scanner.render(onScanSuccess, () => {});
       } else {
-        checkedIn.push(decodedText);
-        localStorage.setItem("checkedIn", JSON.stringify(checkedIn));
-        status.textContent = `Welcome, ${guests[decodedText]}!`;
-        status.className = "ok";
-        renderList();
+        setStatus("❌ Scanner library failed to load", "err");
       }
-    }
-
-function resetCheckIns() {
-      if (confirm("Reset all check-ins?")) {
-        checkedIn = [];
-        localStorage.removeItem("checkedIn");
-        renderList();
-        const status = document.getElementById("status");
-        status.textContent = "Point camera at a guest's QR code";
-        status.className = "";
-      }
-    }
-
-    renderList();
-    scanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 220 });
-    scanner.render(onScanSuccess);
-
+    });
   </script>
 </body>
 </html>
