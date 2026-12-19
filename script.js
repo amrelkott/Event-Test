@@ -49,9 +49,7 @@
 
       document.getElementById("m-badge").textContent = `Check-in #${scanCount}`;
       document.getElementById("m-name").textContent = guest.name;
-      document.getElementById("m-id").textContent = id;
-      document.getElementById("m-role").textContent = guest.role;
-      document.getElementById("m-note").textContent = guest.note;
+      
       document.getElementById("guest-modal").classList.add("show");
     }
 
