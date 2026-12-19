@@ -3,19 +3,19 @@
     // هنا بتحط بيانات الـ 13 شخص وصورهم
     // الصورة بتتحط في فولدر اسمه images جوه نفس الريبو على GitHub (مثال: images/G01.jpg)
     const guests = {
-      "G01": { name: "Amr",  role: "VIP",   note: "Table 1", photo: "images/Amr.png" },
-      "G02": { name: "Guest 2",  role: "Guest", note: "Table 1", photo: "images/G02.jpg" },
-      "G03": { name: "Guest 3",  role: "Guest", note: "Table 1", photo: "images/G03.jpg" },
-      "G04": { name: "Guest 4",  role: "Guest", note: "Table 2", photo: "images/G04.jpg" },
-      "G05": { name: "Guest 5",  role: "Guest", note: "Table 2", photo: "images/G05.jpg" },
-      "G06": { name: "Guest 6",  role: "Guest", note: "Table 2", photo: "images/G06.jpg" },
-      "G07": { name: "Guest 7",  role: "Guest", note: "Table 2", photo: "images/G07.jpg" },
-      "G08": { name: "Guest 8",  role: "Guest", note: "Table 3", photo: "images/G08.jpg" },
-      "G09": { name: "Guest 9",  role: "Guest", note: "Table 3", photo: "images/G09.jpg" },
-      "G10": { name: "Guest 10", role: "Guest", note: "Table 3", photo: "images/G10.jpg" },
-      "G11": { name: "Guest 11", role: "Guest", note: "Table 3", photo: "images/G11.jpg" },
-      "G12": { name: "Guest 12", role: "Guest", note: "Table 4", photo: "images/G12.jpg" },
-      "G13": { name: "Guest 13", role: "Guest", note: "Table 4", photo: "images/G13.jpg" }
+      "G01": { name: "AMR", photo: "images/Amr.png" },
+      "G02": { name: "BOBO",  photo: "images/G02.jpg" },
+      "G03": { name: "KOUKA", photo: "images/G03.jpg" },
+      "G04": { name: "REE",  photo: "images/G04.jpg" },
+      "G05": { name: "POP",  photo: "images/G05.jpg" },
+      "G06": { name: "DODZ",  photo: "images/G06.jpg" },
+      "G07": { name: "SARA",  photo: "images/G07.jpg" },
+      "G08": { name: "ALMA",  photo: "images/G08.jpg" },
+      "G09": { name: "SAMEH",  photo: "images/G09.jpg" },
+      "G10": { name: "FORFOR", photo: "images/G10.jpg" },
+      "G11": { name: "OMNIA", photo: "images/G11.jpg" },
+      "G12": { name: "GIGI", photo: "images/G12.jpg" },
+      "G13": { name: "JUDY", photo: "images/G13.jpg" }
     };
 
     let scans = [];
